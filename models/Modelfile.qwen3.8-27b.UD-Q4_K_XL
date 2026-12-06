@@ -6,6 +6,12 @@
 # 元にする GGUF ファイル（パスはこの Modelfile のある場所から見た相対パス）
 FROM ./gguf/Qwen3.8-27B-UD-Q4_K_XL.gguf
 
+# 会話をモデル用の書式に変換する処理（RENDERER）と、出力から thinking 部分を切り分ける処理（PARSER）。
+# 指定しないと GGUF 内蔵のテンプレートが使われ、考える過程が答えに混ざって </think> がそのまま出る。
+# 値は Ollama 公式の qwen3.8 モデルと同じ（docs には載っていないがソースで対応している）
+RENDERER qwen3.8
+PARSER qwen3.5
+
 # 一度に扱えるトークン数（入力 + 出力）。大きいほど VRAM を使う。ベンチでは API 側で上書きして変える
 PARAMETER num_ctx 4096
 
