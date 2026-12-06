@@ -7,3 +7,6 @@ drafts/
 
 # Ollama server logs (large; excerpts go to results/)
 logs/
+
+# Python
+__pycache__/
