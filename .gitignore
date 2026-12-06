@@ -1,0 +1,6 @@
+# Model weights (large)
+*.gguf
+models/gguf/
+
+# Article drafts (published elsewhere, not committed)
+drafts/
