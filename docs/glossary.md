@@ -35,8 +35,14 @@
 
 - **gen_tps（生成速度）**: 答えを書き出す速さ [tok/s]。`ollama run --verbose` の `eval rate` と同じで、よく「◯◯ tok/s」と言われるのはこの値。体感の速さはほぼこれで決まる（目安: 10 tok/s 以上あれば、人が読む速さに追いつく）
 - **prompt_tps**: 入力を読み込む速さ [tok/s]（`prompt eval rate`）。長い文章を渡したときに効いてくる
+- **prefill / decode**: 1 回の応答のうち、入力を読む段階（最初のトークンが出るまで）と、答えを書き出す段階。使用率はこの 2 つに分けて平均している（列名の `pre_` と `dec_`）
 - **vram_gib**: VRAM の実際の使用量。モデルを載せる前の値（Windows が使っている分）を差し引いたピーク値
-- **gpu_pct**: モデル全体のうち GPU に載った割合（`ollama ps` の表示と同じ）
+- **on_gpu_pct**: モデル全体のうち GPU に載った割合（`ollama ps` の表示と同じ）。GPU の使用率ではない
+- **gpu（GPU 使用率）**: GPU が計算していた時間の割合 [%]（`nvidia-smi` の `utilization.gpu`）
+- **cpu / cputop（CPU 使用率）**: `cpu` は全スレッドの平均、`cputop` は忙しい順に上位 8 スレッドの平均 [%]。llama.cpp は 16 スレッドのうち 8 スレッドしか使わないので、張り付いているかは `cputop` で見る
+- **ssd / mbps（SSD 使用率と読み込み速度）**: モデルのあるディスクが読み書きを処理していた時間の割合 [%] と、読み込みの速さ [MB/s]
 - **rss_anon_gib**: 推論プロセスが RAM にコピーして持っている量
 - **rss_file_gib**: mmap で使っているファイルのうち、いま RAM（page cache）に載っている量
-- **ssd_load_gib / ssd_gen_mib**: ロード中、生成 1 回の間に、それぞれ SSD から読んだ量。生成中の値が 0 に近ければ、SSD は使わずに RAM と VRAM だけで動いている
+- **mem_avail_gib**: システム全体の RAM の空き（計測中の最小値）
+- **ssd_load_gib / ssd_run_mib**: ロード中、計測 1 回の間に、それぞれ SSD から読んだ量。生成中の値が 0 に近ければ、SSD は使わずに RAM と VRAM だけで動いている
+- **律速の目安**: GPU 使用率が高い → GPU 律速。GPU が低く `cputop` が高い → CPU に回した部分が律速。SSD 使用率が高い → SSD から読み直しながら動いている。どれも張り付いていなければ、GPU と CPU が交互に待ち合っている
