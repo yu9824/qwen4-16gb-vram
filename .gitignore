@@ -10,3 +10,6 @@ logs/
 
 # Python
 __pycache__/
+
+# Claude Code 用の作業メモ（公開しない）
+CLAUDE.md
