@@ -1,0 +1,24 @@
+# Qwen3.8-27B（dense: 毎回すべての重みを使うモデル）を Unsloth の UD-Q4_K_XL 量子化で動かす
+#   作り方: ollama create qwen3.8-27b:UD-Q4_K_XL -f models/Modelfile.qwen3.8-27b.UD-Q4_K_XL
+#   GGUF の取得: scripts/fetch_gguf.sh unsloth/Qwen3.8-27B-GGUF Qwen3.8-27B-UD-Q4_K_XL.gguf
+#   UD-Q4_K_XL = 約 4bit に圧縮したもの（UD = Unsloth Dynamic、重要な層だけ多めのビット数を残す方式）。17.7GB
+
+# 元にする GGUF ファイル（パスはこの Modelfile のある場所から見た相対パス）
+FROM ./gguf/Qwen3.8-27B-UD-Q4_K_XL.gguf
+
+# 一度に扱えるトークン数（入力 + 出力）。大きいほど VRAM を使う。ベンチでは API 側で上書きして変える
+PARAMETER num_ctx 4096
+
+# 以下は Unsloth が推奨する thinking（考えてから答える）モード用の設定
+# 出力のランダムさ。大きいほど多様な答えになる
+PARAMETER temperature 1.0
+# 確率の高い候補から順に、合計 95% に入るものだけを候補にする
+PARAMETER top_p 0.95
+# 確率の高い上位 20 個だけを候補にする
+PARAMETER top_k 20
+# 「最も確率の高い候補に比べて何割以上」の足切り。0 なので使わない
+PARAMETER min_p 0.0
+# 同じ言葉の繰り返しへのペナルティ。1.0 なので無し
+PARAMETER repeat_penalty 1.0
+# 一度出た言葉へのペナルティ。0 なので無し
+PARAMETER presence_penalty 0.0

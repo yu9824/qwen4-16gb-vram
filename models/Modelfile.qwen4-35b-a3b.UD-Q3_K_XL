@@ -1,0 +1,27 @@
+# Qwen4-35B-A3B（MoE: 35B のうち 1 トークンあたり約 3B だけを使うモデル）を Unsloth の UD-Q3_K_XL 量子化で動かす
+#   作り方: ollama create qwen4-35b-a3b:UD-Q3_K_XL -f models/Modelfile.qwen4-35b-a3b.UD-Q3_K_XL
+#   GGUF の取得: scripts/fetch_gguf.sh unsloth/Qwen4-35B-A3B-GGUF \
+#                  UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf \
+#                  UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf
+#   UD-Q3_K_XL = 約 3bit に圧縮したもの。Unsloth が 16GB GPU 向けに推奨している
+#   ファイルは 2 つに分かれている: 00001 = モデル本体（19.4GB）、00002 = engram（11.5GB、巨大な n-gram の表）
+
+# 元にする GGUF ファイル。分割ファイルは元の名前のまま、* でまとめて指定する
+FROM ./gguf/Qwen4-35B-A3B-UD-Q3_K_XL-*.gguf
+
+# 一度に扱えるトークン数（入力 + 出力）。大きいほど VRAM を使う。ベンチでは API 側で上書きして変える
+PARAMETER num_ctx 4096
+
+# 以下は Unsloth が推奨する thinking（考えてから答える）モード用の設定
+# 出力のランダムさ。大きいほど多様な答えになる
+PARAMETER temperature 1.0
+# 確率の高い候補から順に、合計 95% に入るものだけを候補にする
+PARAMETER top_p 0.95
+# 確率の高い上位 20 個だけを候補にする
+PARAMETER top_k 20
+# 「最も確率の高い候補に比べて何割以上」の足切り。0 なので使わない
+PARAMETER min_p 0.0
+# 同じ言葉の繰り返しへのペナルティ。1.0 なので無し
+PARAMETER repeat_penalty 1.0
+# 一度出た言葉へのペナルティ。0 なので無し
+PARAMETER presence_penalty 0.0

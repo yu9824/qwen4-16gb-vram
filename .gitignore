@@ -4,3 +4,6 @@ models/gguf/
 
 # Article drafts (published elsewhere, not committed)
 drafts/
+
+# Ollama server logs (large; excerpts go to results/)
+logs/
