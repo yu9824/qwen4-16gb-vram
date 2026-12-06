@@ -1,6 +1,8 @@
 # qwen4-16gb-vram
 
-Qwen4-35B-A3B と Qwen3.8-27B を、Unsloth の GGUF から Ollama で動かしてベンチマークを取るためのスクリプトと Modelfile、計測結果を置いている。
+VRAM 16GB（RTX 4060 Ti）で Qwen4-35B-A3B / Qwen3.8-27B を Ollama で動かしたベンチマーク。
+
+Unsloth の GGUF からモデルを作るための Modelfile、ベンチのスクリプト、計測結果を置いている。
 
 ## 必要なもの
 
